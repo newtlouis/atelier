@@ -141,6 +141,18 @@ final class LecteurDeReponseTest extends TestCase
             '{"famille": "table", "champs_manquants": [{"champ": "hauteur"}]}',
             'que des chaînes',
         ];
+        yield 'champs_manquants objet vide' => [
+            '{"famille": "table", "nature": "projet", "champs_manquants": {}}',
+            'doit être une liste',
+        ];
+        yield 'champs_manquants objet à valeurs textuelles' => [
+            '{"famille": "table", "nature": "projet", "champs_manquants": {"champ": "hauteur"}}',
+            'doit être une liste',
+        ];
+        yield 'champs_manquants objet à clé numérique' => [
+            '{"famille": "table", "nature": "projet", "champs_manquants": {"0": "hauteur"}}',
+            'doit être une liste',
+        ];
     }
 
     public function testUneDistanceNulleEstValideContrairementAUneLongueurNulle(): void
