@@ -8,6 +8,19 @@ Back-office for a furniture workshop: a customer describes what they want in a f
 sentences, the application extracts a structured request from it, prices it, and issues
 a quote and then an invoice.
 
+```mermaid
+flowchart LR
+    A["Customer request<br/>(free text)"] -->|"delimited, treated as data"| B["Language model<br/>structured output"]
+    B --> C{"LecteurDeReponse<br/>validation in PHP"}
+    C -->|"something missing"| D["Question back<br/>to the customer"]
+    C -->|"impossible value"| E["Rejected and logged"]
+    C -->|"valid"| F["Price list in PHP<br/>integer cents"]
+    F --> G["Quote, then invoice"]
+```
+
+The model never sees a price, and the pricing code never sees the model:
+[Deptrac](deptrac.yaml) fails the build if `Extraction` and `Devis` start to know each other.
+
 > **Work in progress.** This repository has been public since day one: the skeleton runs
 > and CI passes. Features land batch by batch — see [the journal](JOURNAL.md).
 > *(Version française de ce README : [README.fr.md](README.fr.md).)*
