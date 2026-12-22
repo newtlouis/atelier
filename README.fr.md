@@ -8,6 +8,19 @@ Back-office d'un atelier d'ébénisterie : un client décrit ce qu'il veut en qu
 phrases, l'application en extrait une demande structurée, la chiffre, et produit un
 devis puis une facture.
 
+```mermaid
+flowchart LR
+    A["Demande du client<br/>(texte libre)"] -->|"encadrée, traitée comme donnée"| B["Modèle de langage<br/>sortie structurée"]
+    B --> C{"LecteurDeReponse<br/>validation en PHP"}
+    C -->|"il manque une info"| D["Question posée<br/>au client"]
+    C -->|"valeur impossible"| E["Rejet journalisé"]
+    C -->|"valide"| F["Barème en PHP<br/>centimes entiers"]
+    F --> G["Devis, puis facture"]
+```
+
+Le modèle ne voit jamais un prix, et le code de chiffrage ne connaît pas le modèle :
+[Deptrac](deptrac.yaml) casse la CI si `Extraction` et `Devis` se mettent à se connaître.
+
 > **En construction.** Ce dépôt est publié depuis son premier jour : le squelette
 > démarre et la CI passe. Les fonctionnalités arrivent lot par lot — voir
 > [le journal](JOURNAL.md).
