@@ -11,6 +11,7 @@ use App\Shared\Contrat\FamilleProduit;
 use App\Shared\Contrat\NatureDemande;
 use App\Shared\Contrat\SupportMur;
 use JsonException;
+use stdClass;
 
 /**
  * Turns the model's JSON response into a domain object.
@@ -32,14 +33,17 @@ final class LecteurDeReponse
     public function lit(string $json): DemandeExtraite
     {
         try {
-            $brut = json_decode($json, true, flags: \JSON_THROW_ON_ERROR);
+            $brut = json_decode($json, associative: false, flags: \JSON_THROW_ON_ERROR);
         } catch (JsonException $e) {
             throw ExtractionImpossible::reponseHorsSchema('JSON illisible — ' . $e->getMessage());
         }
 
-        if (!\is_array($brut)) {
+        if (!($brut instanceof stdClass)) {
             throw ExtractionImpossible::reponseHorsSchema('un objet était attendu');
         }
+
+        // Keep nested JSON objects distinct from lists, including {} and objects with numeric keys.
+        $brut = (array) $brut;
 
         return new DemandeExtraite(
             famille: $this->famille($brut['famille'] ?? null),
